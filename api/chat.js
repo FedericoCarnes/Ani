@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
     return sendError(res, 405, "METHOD_NOT_ALLOWED", "Usá POST para iniciar la conversación.");
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return sendError(res, 503, "AI_NOT_CONFIGURED", "La IA no está configurada en el servidor.");
   }
@@ -57,20 +57,35 @@ module.exports = async function handler(req, res) {
   const timeout = setTimeout(() => controller.abort(), 25000);
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.AI_MODEL || "gpt-4o-mini",
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: 320,
-        temperature: 0.7
-      }),
-      signal: controller.signal
-    });
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: "Empezá la sorpresa con un saludo cariñoso y preguntá qué comida la hace más feliz." }]
+            },
+            ...messages.map((message) => ({
+              role: message.role === "assistant" ? "model" : "user",
+              parts: [{ text: message.content }]
+            }))
+          ],
+          generationConfig: {
+            maxOutputTokens: 320,
+            temperature: 0.7
+          }
+        }),
+        signal: controller.signal
+      }
+    );
 
     if (!response.ok) {
       const status = response.status === 429 ? 503 : 502;
@@ -78,7 +93,10 @@ module.exports = async function handler(req, res) {
     }
 
     const data = await response.json();
-    const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+    const reply = Array.isArray(parts)
+      ? parts.map((part) => (typeof part.text === "string" ? part.text : "")).join("").trim()
+      : "";
     if (typeof reply !== "string" || !reply.trim()) {
       return sendError(res, 502, "AI_EMPTY_RESPONSE", "El servicio de IA devolvió una respuesta vacía.");
     }
