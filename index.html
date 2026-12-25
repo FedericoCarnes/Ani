@@ -103,6 +103,7 @@ h1::before{
 /* TARJETA */
 
 .libro{
+  display:block;
   background:linear-gradient(145deg,#ffffff,#f8f2e6);
   border-radius:18px;
   padding:20px;
@@ -111,6 +112,8 @@ h1::before{
   position:relative;
   transition:.3s;
   box-shadow:0 8px 22px rgba(0,0,0,0.08);
+  color:inherit;
+  text-decoration:none;
 }
 
 .libro::before{
@@ -272,6 +275,7 @@ const librosPorPagina = 4;
 let paginaActual = 1;
 
 const carpetas = [
+  { path: 'Regalo de Navidad 25_12_26', fecha: '25_12_26', portada: 'Regalo de Navidad 25_12_26/portada.svg' },
   { path: 'Carta de San Valentin 14_02_26', fecha: '14_02_26', portada: 'Carta de San Valentin 14_02_26/portada.svg' },
   { path: 'Libro de recuerdos 08_03_26', fecha: '08_03_26', portada: 'Libro de recuerdos 08_03_26/Multimedia/graduacion.jpeg' },
   { path: 'Salida del mes 01_07_2026', fecha: '31_07_26', portada: 'Salida del mes 01_07_2026/portada.svg' },
@@ -373,9 +377,9 @@ function renderLibros(){
     }
     // Si quieres mantener la etiqueta NUEVO para comunicados recientes, puedes agregar lógica aquí
 
-    const div=document.createElement('div');
+    const div=document.createElement('a');
     div.className='libro';
-    div.onclick=()=>window.location.href=indexPath;
+    div.href=indexPath;
 
     div.innerHTML=`
       <img src="${carpeta.portada || `${carpeta.path}/portada.jpg`}"

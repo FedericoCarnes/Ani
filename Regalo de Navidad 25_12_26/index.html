@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b32">
+  <meta name="description" content="Una sorpresa hecha con cariño para nuestra salida del 30 de diciembre.">
+  <title>Nuestra noche | Un regalo de Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --pine: #173b32;
+      --pine-light: #285348;
+      --cream: #fbf7ef;
+      --paper: #fffdf8;
+      --red: #a33c3a;
+      --gold: #c69a53;
+      --ink: #26332e;
+      --muted: #77827b;
+      --line: #e8e1d5;
+      --shadow: 0 24px 70px rgb(31 48 38 / 12%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 10%, rgb(255 255 255 / 82%), transparent 35rem),
+        radial-gradient(ellipse at 100% 90%, rgb(218 228 209 / 52%), transparent 34rem),
+        var(--cream);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: -1;
+      inset: -20vh 0 0;
+      pointer-events: none;
+      content: "";
+    }
+
+    body::before {
+      opacity: .38;
+      background-image:
+        radial-gradient(2px 2px at 12% 19%, white 50%, transparent 70%),
+        radial-gradient(3px 3px at 79% 8%, white 50%, transparent 70%),
+        radial-gradient(2px 2px at 43% 45%, white 50%, transparent 70%),
+        radial-gradient(3px 3px at 92% 69%, white 50%, transparent 70%),
+        radial-gradient(2px 2px at 22% 82%, white 50%, transparent 70%);
+      background-size: 230px 230px;
+      animation: snowfall 26s linear infinite;
+    }
+
+    body::after {
+      inset: 0;
+      opacity: .28;
+      background:
+        radial-gradient(circle at 5% 35%, #d6b779 0 2px, transparent 3px),
+        radial-gradient(circle at 95% 22%, #b55b4c 0 2px, transparent 3px),
+        radial-gradient(circle at 88% 82%, #d6b779 0 2px, transparent 3px),
+        radial-gradient(circle at 11% 73%, #b55b4c 0 2px, transparent 3px);
+      background-size: 100% 100%;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes snowfall {
+      to { transform: translateY(20vh); }
+    }
+
+    @keyframes twinkle {
+      to { opacity: .55; }
+    }
+
+    @keyframes arrive {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes message-in {
+      from { transform: translateY(7px) scale(.985); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    button, textarea { font: inherit; }
+    button:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 3px solid #c69a53;
+      outline-offset: 3px;
+    }
+
+    .garland {
+      position: relative;
+      height: 8px;
+      background: repeating-linear-gradient(110deg, var(--pine) 0 16px, #315d4c 16px 29px, var(--pine) 29px 42px);
+      box-shadow: 0 2px 7px rgb(23 59 50 / 16%);
+    }
+    .garland::after {
+      position: absolute;
+      right: 5%;
+      bottom: -5px;
+      left: 5%;
+      height: 8px;
+      background: radial-gradient(circle, #f3d28a 0 2px, transparent 3px) 0 0 / 54px 8px repeat-x;
+      content: "";
+      filter: drop-shadow(0 0 4px #e6c77e);
+      animation: twinkle 2.8s ease-in-out infinite alternate;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 40px, 1100px);
+      margin: 0 auto;
+      padding: 30px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .back-link {
+      color: var(--pine);
+      font-size: .88rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .occasion {
+      color: var(--red);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(380px, 1.15fr);
+      align-items: center;
+      gap: clamp(35px, 7vw, 88px);
+    }
+
+    .intro { padding: 15px 0 30px; }
+    .intro { animation: arrive .8s ease both; }
+    .chat-card { animation: arrive .8s .12s ease both; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 17px;
+      color: var(--red);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 25px; height: 1px; background: var(--gold); content: ""; }
+
+    h1, h2, p { margin-top: 0; }
+    h1, h2 { font-family: "Playfair Display", Georgia, serif; }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 19px;
+      padding: 8px 12px;
+      border: 1px solid rgb(163 60 58 / 16%);
+      border-radius: 99px;
+      background: rgb(255 253 248 / 78%);
+      color: var(--red);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      box-shadow: 0 5px 18px rgb(163 60 58 / 6%);
+    }
+    .date-pill span { font-size: .95rem; }
+
+    h1 {
+      max-width: 520px;
+      margin-bottom: 20px;
+      color: var(--pine);
+      font-size: clamp(2.8rem, 5.5vw, 5rem);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.06;
+    }
+    h1 em { color: var(--red); font-weight: 500; }
+
+    .intro-copy {
+      max-width: 430px;
+      margin-bottom: 28px;
+      color: #647168;
+      font-size: 1.02rem;
+      line-height: 1.8;
+    }
+
+    .gift-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      max-width: 410px;
+      padding: 16px 18px;
+      border: 1px solid rgb(198 154 83 / 28%);
+      border-radius: 14px;
+      background: rgb(255 253 248 / 72%);
+      color: #645a4a;
+      font-size: .88rem;
+      line-height: 1.6;
+      box-shadow: 0 9px 30px rgb(80 70 44 / 5%);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .gift-note:hover { transform: translateY(-2px); box-shadow: 0 13px 34px rgb(80 70 44 / 9%); }
+    .gift-note .star { color: var(--gold); font-size: 1.1rem; }
+    .gift-note p { margin: 0; }
+
+    .chat-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 625px;
+      border: 1px solid rgb(198 154 83 / 27%);
+      border-radius: 24px;
+      background: linear-gradient(160deg, #fffefa 0%, var(--paper) 45%, #fbf8f0 100%);
+      box-shadow: var(--shadow), 0 0 0 6px rgb(255 255 255 / 45%);
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .chat-card:hover { transform: translateY(-3px); box-shadow: 0 30px 78px rgb(31 48 38 / 15%), 0 0 0 6px rgb(255 255 255 / 55%); }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 84px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(100deg, rgb(234 240 232 / 75%), rgb(255 253 248 / 82%));
+    }
+
+    .avatar {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: #eaf0e8;
+      font-size: 1.25rem;
+      box-shadow: 0 0 0 5px rgb(23 59 50 / 5%);
+      animation: twinkle 3.5s ease-in-out infinite alternate;
+    }
+
+    .chat-heading { flex: 1; }
+    .chat-heading h2 {
+      margin: 0 0 3px;
+      color: var(--pine);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .chat-heading p { margin: 0; color: var(--muted); font-size: .76rem; }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #6b9b70;
+      box-shadow: 0 0 0 4px #6b9b701c;
+    }
+    .status-dot.busy { background: var(--gold); box-shadow: 0 0 0 4px #c69a531c; }
+    .status-dot.offline { background: var(--red); box-shadow: 0 0 0 4px #a33c3a1c; }
+
+    .messages {
+      display: flex;
+      height: 405px;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      padding: 23px 22px 15px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      width: fit-content;
+      max-width: min(88%, 440px);
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: .91rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      animation: message-in .25s ease both;
+    }
+    .message.assistant { align-self: flex-start; border: 1px solid #e9e7de; border-bottom-left-radius: 5px; background: #f5f4ed; }
+    .message.user { align-self: flex-end; border-bottom-right-radius: 5px; background: var(--pine); color: white; }
+    .message.pending { color: var(--muted); font-style: italic; }
+
+    .chat-footer { padding: 12px 20px 18px; }
+    .error-box {
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      border: 1px solid #ecd6d3;
+      border-radius: 12px;
+      background: #fff8f6;
+      color: #713a36;
+      font-size: .82rem;
+      line-height: 1.55;
+    }
+    .error-box p { margin: 0 0 8px; }
+    .error-box details { margin-top: 7px; }
+    .error-box summary { cursor: pointer; font-weight: 700; }
+    .error-box code { padding: 1px 4px; border-radius: 4px; background: #f2eae2; }
+    .retry {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--red);
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid #e4e0d6;
+      border-radius: 17px;
+      background: white;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .composer:focus-within { border-color: #93aa96; box-shadow: 0 0 0 3px rgb(23 59 50 / 7%); }
+    .composer textarea {
+      width: 100%;
+      min-height: 42px;
+      max-height: 112px;
+      resize: vertical;
+      padding: 10px 8px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+    .composer textarea:focus-visible { outline: 0; }
+    .composer textarea::placeholder { color: #9a9f98; }
+    .send {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: var(--pine);
+      color: white;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .send:hover:not(:disabled) { transform: translateY(-1px); background: var(--pine-light); }
+    .send:disabled, .composer textarea:disabled { cursor: not-allowed; opacity: .55; }
+    .send svg { width: 18px; height: 18px; }
+
+    .privacy {
+      margin: 11px 2px 0;
+      color: #89918a;
+      font-size: .7rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 30px;
+      color: #818b81;
+      font-size: .76rem;
+      text-align: center;
+    }
+    .footer span { color: var(--red); }
+
+    @media (max-width: 820px) {
+      .page { width: min(100% - 32px, 620px); padding-top: 21px; }
+      .topbar { margin-bottom: 20px; }
+      .layout { grid-template-columns: 1fr; gap: 25px; }
+      .intro { padding: 5px 0 0; }
+      h1 { max-width: 530px; font-size: clamp(2.65rem, 10vw, 4rem); }
+      .intro-copy { margin-bottom: 18px; }
+      .gift-note { max-width: none; }
+      .chat-card { min-height: 590px; }
+      .messages { height: 370px; }
+    }
+
+    @media (max-width: 480px) {
+      .page { width: min(100% - 24px, 620px); }
+      .occasion { font-size: .65rem; }
+      .chat-card { min-height: 570px; border-radius: 20px; }
+      .chat-header { min-height: 76px; padding: 15px 16px; }
+      .messages { height: 350px; padding: 18px 15px 12px; }
+      .chat-footer { padding: 10px 13px 14px; }
+      .message { max-width: 94%; font-size: .87rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      body::before, body::after, .garland::after, .avatar, .intro, .chat-card, .message { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="garland" aria-hidden="true"></div>
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación">
+      <a class="back-link" href="../index.html">← Volver a los comunicados</a>
+      <span class="occasion">Una sorpresa de Navidad</span>
+    </nav>
+
+    <div class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Un regalo para vos</p>
+        <div class="date-pill"><span aria-hidden="true">✦</span> 30 de diciembre · a la noche</div>
+        <h1 id="page-title">Nuestra noche<br><em>empieza acá.</em></h1>
+        <p class="intro-copy">
+          Quiero que nuestra salida del 30 de diciembre sea muy especial y elegir un lugar que te encante.
+          Te voy a hacer unas preguntitas sobre tus gustos; vos solo disfrutá, que de la sorpresa me ocupo yo.
+        </p>
+        <aside class="gift-note">
+          <span class="star" aria-hidden="true">✦</span>
+          <p>Una noche pensada con todo mi cariño. Solo necesito unas pistas para encontrar ese lugar perfecto para vos.</p>
+        </aside>
+      </section>
+
+      <section class="chat-card" aria-label="Unas preguntas para preparar una sorpresa">
+        <header class="chat-header">
+          <div class="avatar" aria-hidden="true">🍽️</div>
+          <div class="chat-heading">
+            <h2>Una sorpresita para vos</h2>
+            <p id="chat-status">Tengo unas preguntitas…</p>
+          </div>
+          <span id="status-dot" class="status-dot busy" aria-label="Preparando la sorpresa"></span>
+        </header>
+
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <div class="chat-footer">
+          <div id="error-box" class="error-box" role="alert" hidden></div>
+          <form id="composer" class="composer">
+            <textarea id="answer" rows="1" maxlength="1000" placeholder="Escribí tu respuesta…" aria-label="Tu respuesta" disabled required></textarea>
+            <button id="send" class="send" type="submit" aria-label="Enviar respuesta" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-7-8-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m12 13 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </form>
+          <p class="privacy">Lo que me cuentes me ayuda a elegir; esta página no conserva la conversación.</p>
+        </div>
+      </section>
+    </div>
+    <footer class="footer">Una noche para compartir algo rico <span>♥</span></footer>
+  </main>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const composer = document.getElementById("composer");
+    const answerEl = document.getElementById("answer");
+    const sendButton = document.getElementById("send");
+    const errorBox = document.getElementById("error-box");
+    const statusText = document.getElementById("chat-status");
+    const statusDot = document.getElementById("status-dot");
+    const transcript = [];
+    let waiting = false;
+    let chatAvailable = true;
+    let connectionError = false;
+
+    function addMessage(role, text, extraClass) {
+      const bubble = document.createElement("div");
+      bubble.className = `message ${role}${extraClass ? ` ${extraClass}` : ""}`;
+      bubble.textContent = text;
+      messagesEl.appendChild(bubble);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return bubble;
+    }
+
+    function setWaiting(value) {
+      waiting = value;
+      answerEl.disabled = value || !chatAvailable;
+      sendButton.disabled = value || !chatAvailable || !answerEl.value.trim();
+      statusText.textContent = value ? "Afinando los últimos detalles…" : connectionError ? "La sorpresa necesita un retoque" : "Tengo unas preguntitas…";
+      statusDot.classList.toggle("busy", value);
+      statusDot.classList.toggle("offline", !value && connectionError);
+      statusDot.setAttribute("aria-label", value ? "Preparando la sorpresa" : connectionError ? "La sorpresa necesita un retoque" : "Listo");
+    }
+
+    function showError(code) {
+      errorBox.replaceChildren();
+      const message = document.createElement("p");
+
+      if (code === "AI_NOT_CONFIGURED") {
+        chatAvailable = false;
+        message.textContent = "Mi regalito todavía necesita un último detalle. Guardate esas ganas de contarme y avisame cuando me veas. ♥";
+      } else if (code === "API_UNAVAILABLE") {
+        chatAvailable = false;
+        message.textContent = "Esta sorpresita todavía no está lista. Enseguida termino de prepararla para vos. ♥";
+      } else if (code === "CONVERSATION_LIMIT") {
+        chatAvailable = false;
+        message.textContent = "Ya tengo todas las pistas que necesitaba. ¡Gracias por ayudarme a preparar nuestra noche! ♥";
+      } else {
+        message.textContent = "Se cortó un poquito la sorpresa. Tus respuestas siguen acá; probemos otra vez.";
+        const retry = document.createElement("button");
+        retry.className = "retry";
+        retry.type = "button";
+        retry.textContent = "Reintentar";
+        retry.addEventListener("click", getReply);
+        errorBox.append(message, retry);
+      }
+
+      if (errorBox.childElementCount === 0) errorBox.append(message);
+      errorBox.hidden = false;
+      connectionError = true;
+      statusText.textContent = "La sorpresa necesita un retoque";
+      statusDot.classList.remove("busy");
+      statusDot.classList.add("offline");
+      statusDot.setAttribute("aria-label", "La sorpresa necesita un retoque");
+    }
+
+    async function getReply() {
+      if (waiting) return;
+      errorBox.hidden = true;
+      connectionError = false;
+      setWaiting(true);
+      const pendingBubble = addMessage("assistant", "Un segundito…", "pending");
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: transcript })
+        });
+        const data = await response.json().catch(() => ({}));
+        pendingBubble.remove();
+
+        if (!response.ok) {
+          const code = data && data.error && data.error.code;
+          if (code === "AI_NOT_CONFIGURED" || response.status === 404) {
+            showError(code || "API_UNAVAILABLE");
+          } else {
+            showError(code || "AI_REQUEST_FAILED");
+          }
+          return;
+        }
+
+        if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+          showError("AI_REQUEST_FAILED");
+          return;
+        }
+        transcript.push({ role: "assistant", content: data.reply.trim() });
+        addMessage("assistant", data.reply.trim());
+        errorBox.hidden = true;
+      } catch {
+        pendingBubble.remove();
+        showError(location.protocol === "file:" ? "API_UNAVAILABLE" : "AI_REQUEST_FAILED");
+      } finally {
+        setWaiting(false);
+        answerEl.focus();
+      }
+    }
+
+    composer.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = answerEl.value.trim();
+      if (!text || waiting) return;
+      if (transcript.length >= 23) {
+        showError("CONVERSATION_LIMIT");
+        return;
+      }
+
+      transcript.push({ role: "user", content: text });
+      addMessage("user", text);
+      answerEl.value = "";
+      await getReply();
+    });
+
+    answerEl.addEventListener("input", () => {
+      sendButton.disabled = waiting || !answerEl.value.trim();
+      answerEl.style.height = "auto";
+      answerEl.style.height = `${Math.min(answerEl.scrollHeight, 112)}px`;
+    });
+
+    answerEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        composer.requestSubmit();
+      }
+    });
+
+    getReply();
+  </script>
+</body>
+</html>
