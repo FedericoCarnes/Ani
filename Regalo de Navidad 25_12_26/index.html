@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#173b32">
   <meta name="description" content="Una sorpresa hecha con cariño para nuestra salida del 30 de diciembre.">
   <title>Nuestra noche | Un regalo de Navidad</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
@@ -667,6 +670,15 @@
       }
     } else {
       getReply();
+    }
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
+          console.warn("No se pudo registrar la página para instalarla.", error);
+        });
+      });
     }
   </script>
 </body>
