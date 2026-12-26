@@ -57,9 +57,8 @@ h1::before{
 
 .portada-sitio{
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(220px,360px);
+  grid-template-columns:1fr;
   align-items:center;
-  gap:clamp(16px,4vw,48px);
   width:min(1100px,calc(100% - 32px));
   margin:36px auto 28px;
   padding:clamp(24px,5vw,56px);
@@ -70,6 +69,7 @@ h1::before{
     linear-gradient(135deg,#fffdfa,#f7eddc);
   box-shadow:0 16px 48px rgba(67,53,28,.1);
   overflow:hidden;
+  text-align:center;
 }
 
 .portada-etiqueta{
@@ -86,29 +86,21 @@ h1::before{
   margin:0 0 16px;
   color:#6f5a2a;
   font-size:clamp(1.8rem,4vw,3rem);
-  text-align:left;
   letter-spacing:1px;
 }
 
 .portada-sitio h1::before{content:none}
 
 .portada-sitio h1::after{
-  margin:14px 0 0;
+  margin:14px auto 0;
 }
 
 .portada-texto p{
   max-width:540px;
-  margin:0;
+  margin:0 auto;
   color:#625b4f;
   font-size:1.2rem;
   line-height:1.55;
-}
-
-.portada-nutria{
-  display:block;
-  width:min(100%,340px);
-  justify-self:center;
-  filter:drop-shadow(0 14px 18px rgba(67,53,28,.12));
 }
 
 /* FILTROS */
@@ -304,27 +296,12 @@ h1::before{
 @media(max-width:640px){
   .portada-sitio{
     grid-template-columns:1fr;
-    gap:0;
     margin:20px auto 24px;
     padding:24px 20px 12px;
-    text-align:center;
   }
 
   .portada-sitio h1{
     font-size:clamp(1.65rem,7vw,2.25rem);
-    text-align:center;
-  }
-
-  .portada-sitio h1::after{
-    margin-right:auto;
-    margin-left:auto;
-  }
-
-  .portada-texto p{margin:0 auto}
-
-  .portada-nutria{
-    width:min(72vw,260px);
-    margin:-4px auto -14px;
   }
 
   .filtros{margin-bottom:24px}
@@ -340,7 +317,6 @@ h1::before{
     <h1>Mis Comunicados Digitales</h1>
     <p>Cartitas, recuerdos y sorpresas, todos en el mismo lugar.</p>
   </div>
-  <img class="portada-nutria" src="./portada-nutria.png" alt="Una nutria ilustrada, flotando entre ondas de agua" width="554" height="554">
 </header>
 
 <div class="filtros">
