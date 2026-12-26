@@ -440,18 +440,18 @@
         </p>
         <aside class="gift-note">
           <span class="star" aria-hidden="true">✦</span>
-          <p>Una noche pensada con todo mi cariño. Solo necesito unas pistas para encontrar ese lugar perfecto para vos.</p>
+          <p>Una noche pensada con todo mi cariño. Quiero descubrir qué se te antoja para compartir algo rico con vos.</p>
         </aside>
       </section>
 
-      <section class="chat-card" aria-label="Unas preguntas para preparar una sorpresa">
+      <section class="chat-card" aria-label="Una charla sobre comida">
         <header class="chat-header">
           <div class="avatar" aria-hidden="true">🍽️</div>
           <div class="chat-heading">
             <h2>Una sorpresita para vos</h2>
-            <p id="chat-status">Tengo unas preguntitas…</p>
+            <p id="chat-status">Quiero conocerte un poquito más…</p>
           </div>
-          <span id="status-dot" class="status-dot busy" aria-label="Preparando la sorpresa"></span>
+          <span id="status-dot" class="status-dot busy" aria-label="Pensando qué preguntarte"></span>
         </header>
 
         <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
@@ -463,7 +463,7 @@
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-7-8-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m12 13 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </button>
           </form>
-          <p class="privacy">Lo que me cuentes me ayuda a elegir; esta página no conserva la conversación.</p>
+          <p class="privacy" id="save-status">Voy anotando lo que me cuentes para no olvidarme ningún detalle. ♥</p>
         </div>
       </section>
     </div>
@@ -478,10 +478,55 @@
     const errorBox = document.getElementById("error-box");
     const statusText = document.getElementById("chat-status");
     const statusDot = document.getElementById("status-dot");
-    const transcript = [];
+    const saveStatus = document.getElementById("save-status");
+    const STORAGE_KEY = "ani-regalo-noche-chat-v1";
+    const savedState = loadSavedState();
+    const sessionId = savedState ? savedState.sessionId : createSessionId();
+    const transcript = savedState ? savedState.transcript : [];
     let waiting = false;
     let chatAvailable = true;
     let connectionError = false;
+    let finished = savedState ? savedState.finished : false;
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const value = JSON.parse(raw);
+        const validId = value && typeof value.sessionId === "string" &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.sessionId);
+        const validTranscript = value && Array.isArray(value.transcript) &&
+          value.transcript.length <= 24 &&
+          value.transcript.every((message) => message && ["user", "assistant"].includes(message.role) &&
+            typeof message.content === "string" && message.content.trim() && message.content.length <= 1000);
+        return validId && validTranscript
+          ? { sessionId: value.sessionId, transcript: value.transcript, finished: value.finished === true }
+          : null;
+      } catch (error) {
+        console.warn("No se pudo restaurar la charla guardada.", error);
+        saveStatus.textContent = "No pude recuperar lo anotado en este navegador.";
+        return null;
+      }
+    }
+
+    function createSessionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+        const random = Math.random() * 16 | 0;
+        return (character === "x" ? random : (random & 3 | 8)).toString(16);
+      });
+    }
+
+    function saveTranscript() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessionId, transcript, finished }));
+        return true;
+      } catch (error) {
+        console.warn("No se pudo guardar la charla en este navegador.", error);
+        saveStatus.textContent = "No pude guardar la charla en este navegador.";
+        return false;
+      }
+    }
 
     function addMessage(role, text, extraClass) {
       const bubble = document.createElement("div");
@@ -494,12 +539,12 @@
 
     function setWaiting(value) {
       waiting = value;
-      answerEl.disabled = value || !chatAvailable;
-      sendButton.disabled = value || !chatAvailable || !answerEl.value.trim();
-      statusText.textContent = value ? "Afinando los últimos detalles…" : connectionError ? "La sorpresa necesita un retoque" : "Tengo unas preguntitas…";
+      answerEl.disabled = value || !chatAvailable || finished;
+      sendButton.disabled = value || !chatAvailable || finished || !answerEl.value.trim();
+      statusText.textContent = value ? "Pensando qué preguntarte…" : connectionError ? "Se me trabó un poquito" : finished ? "Listo, amor. ♥" : "Quiero conocerte un poquito más…";
       statusDot.classList.toggle("busy", value);
       statusDot.classList.toggle("offline", !value && connectionError);
-      statusDot.setAttribute("aria-label", value ? "Preparando la sorpresa" : connectionError ? "La sorpresa necesita un retoque" : "Listo");
+      statusDot.setAttribute("aria-label", value ? "Pensando qué preguntarte" : connectionError ? "Se interrumpió la charla" : finished ? "Charla terminada" : "Listo");
     }
 
     function showError(code) {
@@ -514,7 +559,9 @@
         message.textContent = "Esta sorpresita todavía no está lista. Enseguida termino de prepararla para vos. ♥";
       } else if (code === "CONVERSATION_LIMIT") {
         chatAvailable = false;
-        message.textContent = "Ya tengo todas las pistas que necesitaba. ¡Gracias por ayudarme a preparar nuestra noche! ♥";
+        finished = true;
+        saveTranscript();
+        message.textContent = "Listo, amor, ya me quedó mucho más claro qué te tienta. Gracias por ayudarme. ♥";
       } else {
         message.textContent = "Se cortó un poquito la sorpresa. Tus respuestas siguen acá; probemos otra vez.";
         const retry = document.createElement("button");
@@ -545,7 +592,7 @@
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: transcript })
+          body: JSON.stringify({ sessionId, messages: transcript })
         });
         const data = await response.json().catch(() => ({}));
         pendingBubble.remove();
@@ -566,6 +613,13 @@
         }
         transcript.push({ role: "assistant", content: data.reply.trim() });
         addMessage("assistant", data.reply.trim());
+        finished = data.done === true;
+        const locallySaved = saveTranscript();
+        saveStatus.textContent = data.saved === true
+          ? "La charla quedó guardada para que no se me escape ningún detalle. ♥"
+          : locallySaved
+            ? "La charla quedó anotada en este navegador. ♥"
+            : "No pude guardar la charla; avisame para no perder las pistas. ♥";
         errorBox.hidden = true;
       } catch {
         pendingBubble.remove();
@@ -579,7 +633,7 @@
     composer.addEventListener("submit", async (event) => {
       event.preventDefault();
       const text = answerEl.value.trim();
-      if (!text || waiting) return;
+      if (!text || waiting || finished) return;
       if (transcript.length >= 23) {
         showError("CONVERSATION_LIMIT");
         return;
@@ -587,6 +641,7 @@
 
       transcript.push({ role: "user", content: text });
       addMessage("user", text);
+      saveTranscript();
       answerEl.value = "";
       await getReply();
     });
@@ -604,7 +659,15 @@
       }
     });
 
-    getReply();
+    if (savedState && transcript.length) {
+      transcript.forEach((message) => addMessage(message.role, message.content));
+      setWaiting(false);
+      if (transcript.length && transcript[transcript.length - 1].role === "user" && !finished) {
+        getReply();
+      }
+    } else {
+      getReply();
+    }
   </script>
 </body>
 </html>
