@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f8f3eb">
+  <title>La libreta | Ani</title>
+  <style>
+    :root { color-scheme: light; --ink: #293b34; --muted: #68766e; --green: #315d49; --paper: #fffefa; --line: #e9e3d8; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 40px 18px; color: var(--ink); background: #f8f3eb; font-family: Georgia, "Times New Roman", serif; }
+    main { width: min(720px, 100%); margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.04em; }
+    p { line-height: 1.55; }
+    .intro, .login, .conversation { padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 12px 35px rgb(38 54 45 / 7%); }
+    .intro { margin-bottom: 18px; }
+    .intro p, .note { color: var(--muted); }
+    form { display: flex; gap: 10px; margin-top: 14px; }
+    label { display: block; font-size: .9rem; font-weight: 700; }
+    input { min-width: 0; flex: 1; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font: inherit; }
+    button { padding: 12px 17px; border: 0; border-radius: 12px; color: white; background: var(--green); font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #status { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); font-family: system-ui, sans-serif; font-size: .9rem; }
+    #conversations { display: grid; gap: 14px; margin-top: 18px; }
+    .conversation h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .entry { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: #f5f3ec; font-family: system-ui, sans-serif; line-height: 1.5; overflow-wrap: anywhere; }
+    .entry.user { background: #eef4ee; }
+    .speaker { display: block; margin-bottom: 4px; color: var(--muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .note { margin: 18px 2px; font-family: system-ui, sans-serif; font-size: .8rem; }
+    @media (max-width: 520px) { body { padding: 22px 12px; } .intro, .login, .conversation { padding: 19px; } form { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="intro">
+      <h1>La libreta ♥</h1>
+      <p>Las respuestas que me ayudan a elegir algo rico para compartir.</p>
+    </section>
+    <section class="login">
+      <label for="access-key">Clave privada</label>
+      <form id="login">
+        <input id="access-key" type="password" autocomplete="current-password" required>
+        <button id="submit" type="submit">Ver respuestas</button>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section id="conversations" aria-live="polite" hidden></section>
+    <p class="note">Las respuestas quedan guardadas durante 90 días. La clave no se guarda en esta página.</p>
+  </main>
+  <script>
+    const login = document.getElementById("login");
+    const accessKey = document.getElementById("access-key");
+    const submit = document.getElementById("submit");
+    const status = document.getElementById("status");
+    const conversations = document.getElementById("conversations");
+
+    function showConversations(items) {
+      conversations.replaceChildren();
+      items.forEach((conversation) => {
+        const card = document.createElement("article");
+        card.className = "conversation";
+        const heading = document.createElement("h2");
+        heading.textContent = new Date(conversation.updatedAt).toLocaleString("es-AR", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        });
+        card.appendChild(heading);
+        conversation.messages.forEach((message) => {
+          const entry = document.createElement("p");
+          entry.className = `entry ${message.role === "user" ? "user" : "assistant"}`;
+          const speaker = document.createElement("span");
+          speaker.className = "speaker";
+          speaker.textContent = message.role === "user" ? "Ella" : "Yo";
+          entry.append(speaker, document.createTextNode(message.content));
+          card.appendChild(entry);
+        });
+        conversations.appendChild(card);
+      });
+      conversations.hidden = items.length === 0;
+      if (items.length === 0) status.textContent = "Todavía no hay respuestas guardadas.";
+      else status.textContent = `Encontré ${items.length} charla${items.length === 1 ? "" : "s"}.`;
+    }
+
+    login.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const token = accessKey.value.trim();
+      if (!token) return;
+      submit.disabled = true;
+      status.textContent = "Abriendo la libreta…";
+      conversations.hidden = true;
+
+      try {
+        const response = await fetch("/api/answers", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          status.textContent = response.status === 401
+            ? "Esa clave no coincide."
+            : response.status === 503
+              ? "Falta configurar la libreta privada en Vercel."
+              : "No pude abrir la libreta. Probá de nuevo en un ratito.";
+          return;
+        }
+        if (!data || !Array.isArray(data.conversations)) {
+          status.textContent = "La libreta devolvió un formato inesperado.";
+          return;
+        }
+        showConversations(data.conversations);
+      } catch {
+        status.textContent = "No pude conectar con la libreta. Probá de nuevo.";
+      } finally {
+        accessKey.value = "";
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
